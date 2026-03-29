@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel — Publicidad TV</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&display=swap');
+:root{--v:#00c46a;--vd:#009e55;--bg:#0a0a0a;--bg2:#111;--bg3:#181818;--b:#222;--t:#f0f0f0;--m:#666}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--t);min-height:100vh}
+.tabs{display:flex;background:var(--bg2);border-bottom:1px solid var(--b);overflow-x:auto}
+.tab{padding:14px 20px;cursor:pointer;font-size:13px;font-weight:500;color:var(--m);border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s}
+.tab.active{color:var(--v);border-bottom-color:var(--v)}
+.tab:hover:not(.active){color:#ccc}
+.panel{display:none;padding:24px;max-width:680px}
+.panel.visible{display:block}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.f{display:flex;flex-direction:column;gap:5px}
+.f.full{grid-column:1/-1}
+.lbl{font-size:11px;color:var(--m);text-transform:uppercase;letter-spacing:.07em}
+input[type=text],input[type=number],select{background:var(--bg3);border:1px solid var(--b);border-radius:8px;padding:10px 14px;color:var(--t);font-size:14px;font-family:inherit;outline:none;transition:border-color .2s;width:100%}
+input:focus,select:focus{border-color:var(--v)}
+.zona{border:2px dashed var(--b);border-radius:10px;padding:20px;text-align:center;cursor:pointer;position:relative;background:var(--bg3);transition:all .2s}
+.zona:hover{border-color:var(--v);background:#0f1a12}
+.zona input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.zona p{color:var(--m);font-size:13px}
+.zona p strong{color:var(--v)}
+.hint{font-size:11px;color:#444;margin-top:4px}
+.pimg{max-height:70px;border-radius:6px;margin-top:10px;display:none}
+.btn-p{background:var(--v);color:#000;border:none;border-radius:8px;padding:12px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;width:100%;transition:all .2s}
+.btn-p:hover{background:var(--vd)}
+.btn-p:disabled{background:#333;color:#666;cursor:not-allowed}
+.lh{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px;flex-wrap:wrap}
+.lh h2{font-size:15px;font-weight:500}
+.btn-o{background:transparent;border:1px solid var(--v);color:var(--v);border-radius:8px;padding:8px 18px;font-size:13px;cursor:pointer;font-family:inherit;transition:all .2s}
+.btn-o:hover{background:var(--v);color:#000}
+.item{display:flex;align-items:center;gap:14px;background:var(--bg3);border-radius:10px;padding:12px 14px;margin-bottom:8px;border:1px solid var(--b)}
+.thumb{width:54px;height:54px;border-radius:8px;background:#1e1e1e;flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:22px}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.ii{flex:1;min-width:0}
+.inom{font-weight:500;font-size:14px;margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.isub{font-size:12px;color:var(--m)}
+.pa{text-decoration:line-through;margin-right:6px}
+.pv{color:var(--v);font-weight:600}
+.db{background:#00c46a22;color:var(--v);border-radius:5px;padding:2px 7px;font-size:11px;font-weight:600;margin-left:5px}
+.bdel{background:transparent;border:none;color:#444;cursor:pointer;font-size:16px;padding:4px 8px;border-radius:6px;transition:color .2s}
+.bdel:hover{color:#e44}
+.empty{text-align:center;padding:48px;color:#444;font-size:14px}
+.sec{font-size:13px;font-weight:500;color:#aaa;margin:22px 0 12px}
+.sec:first-child{margin-top:0}
+.lbox{background:var(--bg3);border:1px solid var(--b);border-radius:10px;padding:16px;display:flex;align-items:center;gap:14px;margin-top:10px;min-height:68px}
+.btn-sm{background:transparent;border:1px solid #333;color:#888;border-radius:7px;padding:7px 14px;font-size:12px;cursor:pointer;font-family:inherit;transition:all .2s}
+.btn-sm:hover{border-color:var(--v);color:var(--v)}
+.tip{font-size:12px;color:#444;margin-top:8px;line-height:1.5}
+.ecard{background:var(--bg3);border:1px solid var(--b);border-radius:12px;padding:20px;margin-bottom:16px}
+.ecard h3{font-size:14px;font-weight:600;color:#ddd;margin-bottom:8px}
+.ecard p{font-size:12px;color:var(--m);line-height:1.6}
+.st{font-size:13px;margin-top:10px;min-height:18px}
+.ok{color:#5abf8a}.err{color:#e44}.load{color:var(--v)}
+.btn-big{background:var(--v);color:#000;border:none;border-radius:10px;padding:11px 22px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;display:inline-flex;align-items:center;gap:8px}
+.btn-big:hover{background:var(--vd)}
+.url-box{background:#0f1a12;border:1px solid #1a3a24;border-radius:8px;padding:12px 16px;font-size:15px;color:var(--v);font-weight:600;word-break:break-all;margin-top:10px}
+.step{display:flex;gap:12px;margin-bottom:10px;align-items:flex-start}
+.step:last-child{margin-bottom:0}
+.sn{width:24px;height:24px;border-radius:50%;background:var(--v);color:#000;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.st2{font-size:12px;color:#888;line-height:1.6;flex:1}
+.st2 strong{color:#ccc}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:#1a1a1a;border:1px solid #2a2a2a;color:#f0f0f0;padding:12px 24px;border-radius:10px;font-size:13px;transition:transform .3s;z-index:9999;pointer-events:none;white-space:nowrap}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast.ok{border-color:#1a3a24;color:#5abf8a}
+#toast.err{border-color:#3a1a1a;color:#e44}
+</style>
+</head>
+<body>
+
+<div class="tabs">
+  <div class="tab active" onclick="ir('carga')">+ Nueva oferta</div>
+  <div class="tab" onclick="ir('lista')">Mis ofertas</div>
+  <div class="tab" onclick="ir('config')">&#9881; Logo y diseño</div>
+  <div class="tab" onclick="ir('tv')">&#128250; Ver en TV</div>
+</div>
+
+<div id="panel-carga" class="panel visible">
+  <div class="fg">
+    <div class="f full"><span class="lbl">Nombre del producto</span>
+      <input type="text" id="nombre" placeholder="Ej: Heladera Samsung No Frost 450L"/></div>
+    <div class="f full"><span class="lbl">Descripción breve (opcional)</span>
+      <input type="text" id="desc" placeholder="Ej: No Frost · Acero inoxidable · 2 años garantía"/></div>
+    <div class="f"><span class="lbl">Precio original ($)</span>
+      <input type="number" id="p1" placeholder="299999"/></div>
+    <div class="f"><span class="lbl">Precio oferta ($)</span>
+      <input type="number" id="p2" placeholder="199999"/></div>
+    <div class="f full"><span class="lbl">Foto del producto</span>
+      <div class="zona"><input type="file" accept="image/*" id="inp-foto"/>
+        <p><strong>Hacé clic</strong> o arrastrá la foto</p>
+        <p class="hint">JPG · PNG · WEBP — se comprime automáticamente</p>
+        <img id="pimg" class="pimg"/></div></div>
+  </div>
+  <button class="btn-p" id="btn-ag" onclick="agregar()">+ Agregar oferta</button>
+  <div class="st" id="st-c"></div>
+</div>
+
+<div id="panel-lista" class="panel">
+  <div class="lh">
+    <h2 id="ltit">Mis ofertas</h2>
+    <button class="btn-o" onclick="guardar('l')">&#8593; Guardar cambios</button>
+  </div>
+  <div id="litems"><div class="empty">Cargando...</div></div>
+  <div class="st" id="st-l"></div>
+</div>
+
+<div id="panel-config" class="panel">
+  <div class="sec">Logo del negocio</div>
+  <div class="zona" style="padding:16px">
+    <input type="file" accept="image/*" id="inp-logo"/>
+    <p><strong>Hacé clic</strong> para subir tu logo</p>
+    <p class="hint">PNG con fondo transparente queda mejor</p>
+  </div>
+  <div class="lbox">
+    <div id="lprev" style="color:#444;font-size:13px">Sin logo cargado</div>
+    <div style="flex:1"></div>
+    <button class="btn-sm" id="btn-ql" style="display:none" onclick="qLogo()">Quitar</button>
+  </div>
+  <div style="margin-top:14px" class="f">
+    <span class="lbl">O nombre del negocio (si no tenés logo)</span>
+    <input type="text" id="nomn" placeholder="Ej: Electro Max" oninput="saveCfg()"/>
+  </div>
+  <div class="sec">Transición entre slides</div>
+  <select id="fx" onchange="saveCfg()">
+    <option value="zoom">Zoom suave (recomendado)</option>
+    <option value="fade">Fundido</option>
+    <option value="slide">Deslizamiento</option>
+    <option value="auto">Automático (va rotando)</option>
+  </select>
+  <div class="sec">Duración de cada oferta</div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <input type="range" id="dur" min="4" max="20" value="8"
+      oninput="document.getElementById('durv').textContent=this.value+'s';saveCfg()"
+      style="flex:1;accent-color:var(--v)"/>
+    <span id="durv" style="color:#aaa;font-size:14px;min-width:32px">8s</span>
+  </div>
+  <p class="tip">8-12 segundos es ideal para leer en la TV.</p>
+  <div style="margin-top:20px">
+    <button class="btn-big" onclick="guardar('cfg')">&#8593; Guardar configuración</button>
+    <div class="st" id="st-cfg"></div>
+  </div>
+</div>
+
+<div id="panel-tv" class="panel">
+  <div class="ecard">
+    <h3>&#128250; URL para abrir en la Philips TV</h3>
+    <p>Abrí esta dirección en el navegador de la TV. Las ofertas se cargan desde Netlify — funciona desde cualquier red con internet, sin configurar nada.</p>
+    <div class="url-box" id="tv-url">cargando...</div>
+    <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+      <button class="btn-big" onclick="copiarURL()" style="font-size:13px;padding:10px 18px">&#128203; Copiar URL</button>
+      <button class="btn-big" onclick="window.open('/tv','_blank')" style="font-size:13px;padding:10px 18px;background:#111;color:var(--v);border:1px solid var(--v)">&#9654; Previsualizar</button>
+    </div>
+  </div>
+  <div class="ecard">
+    <h3>&#128260; Cómo usarlo</h3>
+    <div style="margin-top:4px">
+      <div class="step"><div class="sn">1</div><div class="st2">Desde tu <strong>celu o PC</strong>: cargás ofertas y guardás — funciona desde cualquier lugar con internet</div></div>
+      <div class="step"><div class="sn">2</div><div class="st2">En la <strong>Philips TV</strong>: abrís el navegador y entrás a la URL de arriba</div></div>
+      <div class="step"><div class="sn">3</div><div class="st2">La presentación <strong>arranca sola</strong> y se recarga cada 3 minutos para mostrar cambios</div></div>
+      <div class="step"><div class="sn">4</div><div class="st2">Para tu <strong>dominio propio</strong>: Netlify → Site configuration → Domain management</div></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+var ofertas=[], cfg={fx:'zoom',dur:8}, fotoTmp=null, guardando=false;
+
+// cargar al abrir
+cargar();
+document.getElementById('tv-url').textContent = window.location.origin + '/tv';
+
+document.getElementById('inp-foto').onchange=function(e){
+  var f=e.target.files[0]; if(!f) return;
+  comprimir(f, function(b64){ fotoTmp=b64; var i=document.getElementById('pimg'); i.src=b64; i.style.display='block'; });
+};
+document.getElementById('inp-logo').onchange=function(e){
+  var f=e.target.files[0]; if(!f) return;
+  comprimir(f, function(b64){ cfg.logoB64=b64; rLogo(); });
+};
+
+function comprimir(file, cb){
+  var img=new Image(), url=URL.createObjectURL(file);
+  img.onload=function(){
+    var c=document.createElement('canvas');
+    var max=800, w=img.width, h=img.height;
+    if(w>max){h=Math.round(h*max/w);w=max;}
+    if(h>max){w=Math.round(w*max/h);h=max;}
+    c.width=w; c.height=h;
+    c.getContext('2d').drawImage(img,0,0,w,h);
+    URL.revokeObjectURL(url);
+    cb(c.toDataURL('image/jpeg',0.80));
+  };
+  img.src=url;
+}
+
+async function cargar(){
+  try{
+    var r=await fetch('/.netlify/functions/datos');
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    var data=await r.json();
+    ofertas=data.ofertas||[];
+    cfg=Object.assign({fx:'zoom',dur:8}, data.cfg||{});
+    aplicarCfg();
+    if(document.getElementById('panel-lista').classList.contains('visible')) rLista();
+  }catch(e){ toast('No se pudieron cargar los datos: '+e.message,'err'); }
+}
+
+function aplicarCfg(){
+  if(cfg.nomNeg) document.getElementById('nomn').value=cfg.nomNeg;
+  if(cfg.fx)     document.getElementById('fx').value=cfg.fx;
+  if(cfg.dur){   document.getElementById('dur').value=cfg.dur; document.getElementById('durv').textContent=cfg.dur+'s'; }
+  if(cfg.logoB64) rLogo();
+}
+
+function ir(t){
+  ['carga','lista','config','tv'].forEach(function(n,i){
+    document.querySelectorAll('.tab')[i].classList.toggle('active',n===t);
+    document.getElementById('panel-'+n).classList.toggle('visible',n===t);
+  });
+  if(t==='lista'){cargar(); setTimeout(rLista,400);}
+}
+
+function rLogo(){
+  var c=document.getElementById('lprev'), b=document.getElementById('btn-ql');
+  if(cfg.logoB64){c.innerHTML='<img src="'+cfg.logoB64+'" style="max-height:48px;max-width:150px;object-fit:contain;border-radius:6px"/>'; b.style.display='block';}
+  else{c.innerHTML='<span style="color:#444;font-size:13px">Sin logo cargado</span>'; b.style.display='none';}
+}
+function qLogo(){ delete cfg.logoB64; rLogo(); }
+function saveCfg(){
+  cfg.nomNeg=document.getElementById('nomn').value.trim();
+  cfg.fx=document.getElementById('fx').value;
+  cfg.dur=parseInt(document.getElementById('dur').value);
+}
+
+function agregar(){
+  var nombre=document.getElementById('nombre').value.trim();
+  var desc=document.getElementById('desc').value.trim();
+  var antes=parseFloat(document.getElementById('p1').value);
+  var ahora=parseFloat(document.getElementById('p2').value);
+  if(!nombre){alert('Ingresá el nombre del producto.'); return;}
+  if(!antes||!ahora||ahora>=antes){alert('El precio oferta debe ser menor al original.'); return;}
+  var pct=Math.round((1-ahora/antes)*100);
+  ofertas.push({id:Date.now(),nombre:nombre,desc:desc,antes:antes,ahora:ahora,pct:pct,foto:fotoTmp});
+  document.getElementById('nombre').value=''; document.getElementById('desc').value='';
+  document.getElementById('p1').value=''; document.getElementById('p2').value='';
+  document.getElementById('pimg').style.display='none'; fotoTmp=null;
+  guardar('c');
+}
+
+function rLista(){
+  var w=document.getElementById('litems');
+  document.getElementById('ltit').textContent=ofertas.length
+    ? ofertas.length+' oferta'+(ofertas.length>1?'s':'')+' guardada'+(ofertas.length>1?'s':'')
+    : 'Sin ofertas';
+  if(!ofertas.length){w.innerHTML='<div class="empty">Todavía no cargaste ninguna oferta.</div>'; return;}
+  w.innerHTML=ofertas.map(function(o){
+    return '<div class="item"><div class="thumb">'+(o.foto?'<img src="'+o.foto+'"/>'  :'&#128230;')+'</div>'
+      +'<div class="ii"><div class="inom">'+o.nombre+'</div><div class="isub">'
+      +'<span class="pa">$'+o.antes.toLocaleString('es-AR')+'</span>'
+      +'<span class="pv">$'+o.ahora.toLocaleString('es-AR')+'</span>'
+      +'<span class="db">-'+o.pct+'%</span></div></div>'
+      +'<button class="bdel" onclick="eliminar('+o.id+')">&#10005;</button></div>';
+  }).join('');
+}
+
+function eliminar(id){
+  ofertas=ofertas.filter(function(o){return o.id!==id;});
+  guardar('l');
+}
+
+async function guardar(origen){
+  if(guardando) return;
+  guardando=true; saveCfg();
+  var stId=origen==='c'?'st-c':origen==='l'?'st-l':'st-cfg';
+  setSt(stId,'Guardando en Netlify...','load');
+  document.querySelectorAll('.btn-p,.btn-o,.btn-big').forEach(function(b){b.disabled=true;});
+  try{
+    var r=await fetch('/.netlify/functions/datos',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ofertas:ofertas, cfg:cfg})
+    });
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    setSt(stId,'','');
+    toast('✓ Guardado en Netlify — la TV ya puede verlo','ok');
+    if(origen==='c') ir('lista');
+    else rLista();
+  }catch(e){
+    setSt(stId,'Error: '+e.message,'err');
+    toast('Error al guardar','err');
+  }
+  guardando=false;
+  document.querySelectorAll('.btn-p,.btn-o,.btn-big').forEach(function(b){b.disabled=false;});
+}
+
+function setSt(id,msg,cls){var e=document.getElementById(id);if(e){e.textContent=msg;e.className='st '+(cls||'');}}
+function copiarURL(){ navigator.clipboard.writeText(window.location.origin+'/tv').then(function(){toast('URL copiada','ok');}); }
+
+var toastTim;
+function toast(msg,cls){
+  var el=document.getElementById('toast');
+  el.textContent=msg; el.className=cls||'';
+  void el.offsetWidth; el.classList.add('show');
+  clearTimeout(toastTim);
+  toastTim=setTimeout(function(){el.classList.remove('show');},3500);
+}
+</script>
+</body>
+</html>
